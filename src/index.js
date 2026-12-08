@@ -58,7 +58,8 @@ export function detect(text) {
   if (latin > 0 && hebrew === 0) {
     const asHebrew = words.map(toHebrew);
     const hits = asHebrew.filter((w) => COMMON_HEBREW.has(w.replace(/[^א-ת]/g, ''))).length;
-    const odd = words.filter((w, i) => !COMMON_HEBREW.has(asHebrew[i].replace(/[^\u05D0-\u05EA]/g, '')) && looksUnEnglish(w)).length;
+    const odd = words.filter((w, i) => !COMMON_HEBREW.has(asHebrew[i].replace(/[^\u05D0-\u05EA]/g, '')) &&
+      looksUnEnglish(w) && (words.length > 1 || !/[vj]$/.test(w.replace(/[^a-z]/gi, '')))).length;
     return (hits + odd) / words.length >= 0.5 ? 'toHebrew' : null;
   }
   if (hebrew > 0 && latin === 0) {
@@ -93,7 +94,7 @@ function isMistypedEnglish(word) {
   return !LATIN_LETTER.test(word) && /[ךםןףץ][\u05D0-\u05EA]/.test(word);
 }
 
-const URL_OR_EMAIL = /(?:https?:\/\/|www\.)\S+|[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)+/gi;
+const URL_EMAIL_OR_DOMAIN = /(?:https?:\/\/|www\.)\S+|[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)+|(?<![A-Z0-9.-])(?:[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?\.)+[A-Z]{2,}(?![A-Z0-9-])/gi;
 
 /** Restore URL and email placeholders after fixing a line. */
 function restoreProtected(text, protectedParts) {
@@ -112,11 +113,11 @@ export function fix(text, options = {}) {
 /** Fix one line while leaving URL and email text untouched. */
 function fixLine(line, options) {
   const protectedParts = [];
-  const maskedLine = line.replace(URL_OR_EMAIL, (match) => {
+  const maskedLine = line.replace(URL_EMAIL_OR_DOMAIN, (match) => {
     protectedParts.push(match);
     return `\uE000${protectedParts.length - 1}\uE001`;
   });
-  const detectionLine = line.replace(URL_OR_EMAIL, '');
+  const detectionLine = line.replace(URL_EMAIL_OR_DOMAIN, '');
   const words = maskedLine.split(/(\s+)/); // keep the spaces
   const real = words.filter((w) => w.trim());
   const keepSome = real.some((w) => LATIN_LETTER.test(w) && isSurelyEnglish(w));
