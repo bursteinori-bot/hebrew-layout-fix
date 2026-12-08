@@ -47,6 +47,10 @@ npm test
 
 No dependencies. Node 20 or later.
 
+## Experiments
+
+Run `node scripts/suggest-words.mjs` to ask the Copilot CLI for common Hebrew words missing from the built-in list. Review suggestions manually before adding them. The parser is tested without invoking Copilot.
+
 ## License
 
 MIT
