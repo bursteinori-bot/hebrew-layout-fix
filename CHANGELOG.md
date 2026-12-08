@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Add the `--clip` flag for fixing macOS clipboard text in place (#27).
+
 ## 0.2.0 - 2026-12-08
 
 ### Added
