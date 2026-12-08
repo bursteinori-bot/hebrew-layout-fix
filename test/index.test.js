@@ -37,6 +37,11 @@ test('detect catches Hebrew words that are not in the common list', () => {
 });
 
 test('fix recognises safe common Hebrew words typed on the English layout', () => {
+  assert.equal(detect('vhv'), 'toHebrew');
+  assert.equal(detect('fnu'), 'toHebrew');
+  assert.equal(detect('kpbh'), 'toHebrew');
+  assert.equal(detect('tjrh'), 'toHebrew');
+  assert.equal(detect('fti'), 'toHebrew');
   assert.equal(fix('vhv'), 'היה');
   assert.equal(fix('fnu'), 'כמו');
   assert.equal(fix('kpbh'), 'לפני');
