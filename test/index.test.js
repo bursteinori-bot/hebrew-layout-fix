@@ -1,6 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toHebrew, toEnglish, detect, fix } from '../src/index.js';
+import { toHebrew, toEnglish, detect, fix, getFixLabel } from '../src/index.js';
+
+test('getFixLabel describes what was fixed', () => {
+  assert.equal(getFixLabel(',acj gus', 'תשבח עוד'), 'תוקן מאנגלית לעברית');
+  assert.equal(getFixLabel('יקךךם', 'hello'), 'תוקן מעברית לאנגלית');
+  assert.equal(getFixLabel('ok ,acj gus', 'ok תשבח עוד'), 'תוקנו חלק מהמילים');
+  assert.equal(getFixLabel('שלום עולם', 'שלום עולם'), 'לא נמצא מה לתקן');
+});
 
 test('English layout to Hebrew', () => {
   assert.equal(toHebrew(',acj gus'), 'תשבח עוד');
