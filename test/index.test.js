@@ -35,3 +35,33 @@ test('detect catches Hebrew words that are not in the common list', () => {
   assert.equal(detect('rumv kp,uj'), 'toHebrew');
   assert.equal(detect('please review the pull request'), null);
 });
+
+test('mixed lines are fixed word by word', () => {
+  assert.equal(fix('ok ,acj gus'), 'ok תשבח עוד');
+  assert.equal(fix('תודה ,acj gus'), 'תודה תשבח עוד');
+  assert.equal(fix('rumv kp,uj the PR'), 'רוצה לפתוח the PR');
+});
+
+test('mixed lines keep correct words of both languages', () => {
+  assert.equal(fix('שלום hello'), 'שלום hello');
+  assert.equal(fix('npm test עבר'), 'npm test עבר');
+});
+
+test('a whole mistyped line is still converted whole', () => {
+  assert.equal(fix('rumv kp,uj'), 'רוצה לפתוח');
+});
+
+test('fix works line by line', () => {
+  assert.equal(fix(',acj gus\nhello world'), 'תשבח עוד\nhello world');
+});
+
+test('paired delimiters are mirrored, unless turned off', () => {
+  assert.equal(toHebrew('(akuo)'), ')שלום(');
+  assert.equal(toEnglish(')יקךךם('), '(hello)');
+  assert.equal(toHebrew('[a]', { brackets: false }), '[ש]');
+  assert.equal(toEnglish(toHebrew('<{[(x)]}>')), '<{[(x)]}>');
+});
+
+test('everyday greetings are recognised', () => {
+  assert.equal(fix("akuo' nv bang?"), 'שלום, מה נשמע?');
+});

@@ -10,7 +10,7 @@ rumv kp,uj ->  רוצה לפתוח
 
 ## Use it
 
-**In the browser:** open `index.html` (or the GitHub Pages site of this repo), paste, copy the result.
+**In the browser:** open the [web page](https://bursteinori-bot.github.io/hebrew-layout-fix/), paste, and press Cmd/Ctrl+Enter to copy the result.
 
 **From the terminal:**
 
@@ -27,6 +27,12 @@ npx github:bursteinori-bot/hebrew-layout-fix --en "text"   # force Hebrew layout
 import { fix, toHebrew, toEnglish, detect } from './src/index.js';
 fix(',acj gus'); // "תשבח עוד"
 ```
+
+`fix()` works line by line. A line that is all mistyped is converted whole. A line that mixes correct and
+mistyped words is fixed word by word, so `ok ,acj gus` becomes `ok תשבח עוד` and `תודה ,acj gus` becomes `תודה תשבח עוד`.
+
+Paired delimiters `( ) [ ] { } < >` are mirrored on right-to-left layouts, so they are swapped too
+([source](https://en.wikipedia.org/wiki/Hebrew_keyboard)). Pass `{ brackets: false }` to leave them alone.
 
 `detect()` returns `"toHebrew"`, `"toEnglish"` or `null`. It uses a short list of common Hebrew words and a few signs of
 "impossible English" (no vowels, punctuation inside a word, words ending in v or j).
