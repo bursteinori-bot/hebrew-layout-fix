@@ -36,6 +36,19 @@ test('detect catches Hebrew words that are not in the common list', () => {
   assert.equal(detect('please review the pull request'), null);
 });
 
+test('real English words ending in v or j stay unchanged', () => {
+  for (const word of ['dev', 'shiv', 'rev', 'raj']) {
+    assert.equal(detect(word), null, word);
+    assert.equal(fix(word), word, word);
+  }
+  assert.equal(fix('rumv kp,uj'), 'רוצה לפתוח');
+});
+
+test('bare domains stay unchanged inside mistyped text', () => {
+  assert.equal(fix('rumv kp,uj example.com'), 'רוצה לפתוח example.com');
+  assert.equal(fix('rumv kp,uj github.io'), 'רוצה לפתוח github.io');
+});
+
 test('fix recognises safe common Hebrew words typed on the English layout', () => {
   assert.equal(detect('vhv'), 'toHebrew');
   assert.equal(detect('fnu'), 'toHebrew');
