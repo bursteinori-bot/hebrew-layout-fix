@@ -11,6 +11,8 @@ Fixes text typed with the wrong keyboard layout (Hebrew on the English layout, o
 ## Rules
 - Plain JavaScript (ES modules), Node 20+, **no runtime dependencies**. Ask before adding any package.
 - Tests use the built-in `node:test` and `node:assert/strict`. Every change comes with a test. Run `npm test` before committing.
+- Before adding a test file, check `test/` and name the file for its feature.
+- Never convert URLs or email addresses (#13); keep that regression test passing when changing heuristics.
 - Work on a branch and open a pull request. Ori merges.
 - Keep functions small and documented with a one-line JSDoc comment.
 - Use "-" for dashes in text, never long dashes.
