@@ -19,6 +19,7 @@ npx github:bursteinori-bot/hebrew-layout-fix ",acj gus"
 echo "rumv kp,uj" | npx github:bursteinori-bot/hebrew-layout-fix
 npx github:bursteinori-bot/hebrew-layout-fix --he "text"   # force English layout -> Hebrew
 npx github:bursteinori-bot/hebrew-layout-fix --en "text"   # force Hebrew layout -> English
+npx github:bursteinori-bot/hebrew-layout-fix --check "text" # print detect(), exit 1 if mistyped
 ```
 
 **In code:**
