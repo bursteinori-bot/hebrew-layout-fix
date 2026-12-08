@@ -27,7 +27,7 @@ export const toHebrew = convert(EN_TO_HE);
 export const toEnglish = convert(HE_TO_EN);
 
 // Common short Hebrew words, used to tell real English from mistyped Hebrew.
-const COMMON_HEBREW = new Set([
+export const COMMON_HEBREW = new Set([
   'את', 'של', 'על', 'זה', 'לא', 'כן', 'מה', 'אני', 'אתה', 'עם', 'גם', 'יש', 'אין', 'הוא', 'היא',
   'כל', 'אם', 'רק', 'עוד', 'או', 'כי', 'לי', 'לך', 'שלי', 'אבל', 'טוב', 'תודה', 'מעולה', 'יאללה',
   'שלום', 'היי', 'בוקר', 'ערב', 'לילה', 'נשמע', 'היום', 'מחר', 'אתמול', 'עכשיו', 'אפשר', 'צריך',
