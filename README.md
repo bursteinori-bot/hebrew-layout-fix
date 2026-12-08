@@ -20,8 +20,11 @@ echo "rumv kp,uj" | npx github:bursteinori-bot/hebrew-layout-fix
 npx github:bursteinori-bot/hebrew-layout-fix --he "text"   # force English layout -> Hebrew
 npx github:bursteinori-bot/hebrew-layout-fix --en "text"   # force Hebrew layout -> English
 npx github:bursteinori-bot/hebrew-layout-fix --check "text" # print detect(), exit 1 if mistyped
+npx github:bursteinori-bot/hebrew-layout-fix --clip         # fix and print the macOS clipboard in place
 npx github:bursteinori-bot/hebrew-layout-fix --help         # show usage and options
 ```
+
+`--clip` uses macOS `pbpaste` and `pbcopy`.
 
 **In code:**
 
