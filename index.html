@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F4F0E6">
+<link rel="manifest" href="./manifest.webmanifest">
 <title>Hebrew Layout Fix</title>
 <style>
   :root { --paper:#F4F0E6; --ink:#141414; --muted:#6B665C; --red:#D2402A; }
@@ -70,6 +72,11 @@
     run();
   }));
   document.getElementById('copy').addEventListener('click', copy);
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+  }
 </script>
 </body>
 </html>
