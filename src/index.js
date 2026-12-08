@@ -26,6 +26,29 @@ export const toHebrew = convert(EN_TO_HE);
 /** Text typed on the Hebrew layout while meaning English: "ישמןמ" -> "hello". */
 export const toEnglish = convert(HE_TO_EN);
 
+/** Describe what changed between the input and fixed output. */
+export function getFixLabel(input, output) {
+  if (input === output) return 'לא נמצא מה לתקן';
+
+  const before = input.match(/[a-z\u05D0-\u05EA]+/gi) ?? [];
+  const after = output.match(/[a-z\u05D0-\u05EA]+/gi) ?? [];
+  if (before.length !== after.length) return 'תוקנו חלק מהמילים';
+
+  const changed = before.flatMap((word, index) =>
+    word === after[index] ? [] : [[word, after[index]]]);
+  if (changed.length === 0) return 'לא נמצא מה לתקן';
+  if (changed.length < before.length) return 'תוקנו חלק מהמילים';
+
+  const directions = changed.map(([from, to]) => {
+    if (/[a-z]/i.test(from) && /[\u05D0-\u05EA]/.test(to)) return 'toHebrew';
+    if (/[\u05D0-\u05EA]/.test(from) && /[a-z]/i.test(to)) return 'toEnglish';
+    return null;
+  });
+  if (directions.every((direction) => direction === 'toHebrew')) return 'תוקן מאנגלית לעברית';
+  if (directions.every((direction) => direction === 'toEnglish')) return 'תוקן מעברית לאנגלית';
+  return 'תוקנו חלק מהמילים';
+}
+
 // Common short Hebrew words, used to tell real English from mistyped Hebrew.
 export const COMMON_HEBREW = new Set([
   'את', 'של', 'על', 'זה', 'לא', 'כן', 'מה', 'אני', 'אתה', 'עם', 'גם', 'יש', 'אין', 'הוא', 'היא',

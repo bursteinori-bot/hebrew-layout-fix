@@ -36,17 +36,20 @@
   </div>
   <label for="out">התוצאה</label>
   <textarea id="out" dir="auto" readonly></textarea>
+  <p id="fix-label" class="hint" role="status" aria-live="polite"></p>
   <p id="note" role="status" aria-live="polite"></p>
   <p class="hint"><kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd> מעתיק את התוצאה.</p>
 </main>
 <script type="module">
-  import { fix, toHebrew, toEnglish } from './src/index.js';
+  import { fix, toHebrew, toEnglish, getFixLabel } from './src/index.js';
   const $in = document.getElementById('in'), $out = document.getElementById('out'), $note = document.getElementById('note');
+  const $fixLabel = document.getElementById('fix-label');
   let mode = 'auto';
   const say = (msg) => { $note.textContent = msg; };
   const run = () => {
     const f = mode === 'he' ? toHebrew : mode === 'en' ? toEnglish : fix;
     $out.value = $in.value.split('\n').map((l) => f(l)).join('\n');
+    $fixLabel.textContent = getFixLabel($in.value, $out.value);
     if (!$in.value.trim()) say('');
     else if ($out.value === $in.value) say('הטקסט נראה תקין, לא שיניתי בו כלום.');
     else say('');
