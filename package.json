@@ -1,0 +1,13 @@
+{
+  "name": "hebrew-layout-fix",
+  "version": "0.1.0",
+  "description": "Fix text typed in Hebrew on an English keyboard layout, and the other way round",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": { "hebrew-layout-fix": "bin/cli.js" },
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "keywords": ["hebrew", "keyboard", "layout", "rtl"],
+  "author": "Ori Burstein",
+  "license": "MIT"
+}

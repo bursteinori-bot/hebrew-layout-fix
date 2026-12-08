@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hebrew Layout Fix</title>
+<style>
+  :root { --paper:#F4F0E6; --ink:#141414; --muted:#6B665C; --red:#D2402A; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:18px/1.5 system-ui, sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:48px 16px; }
+  h1 { margin:0 0 4px; font-size:32px; }
+  p { color:var(--muted); margin:0 0 24px; }
+  label { display:block; font-weight:600; margin:16px 0 6px; }
+  textarea { width:100%; min-height:110px; padding:12px; font:inherit; border:2px solid var(--ink); border-radius:10px; background:#FBF8F1; }
+  #out { border-color:var(--red); }
+  .row { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  button { font:inherit; padding:8px 14px; border-radius:8px; border:2px solid var(--ink); background:#fff; cursor:pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>מתקן פריסת מקלדת</h1>
+  <p>הקלדת בעברית והמקלדת הייתה באנגלית? מדביקים כאן ומקבלים את הטקסט הנכון.</p>
+  <label for="in">הטקסט שהוקלד</label>
+  <textarea id="in" dir="auto" placeholder=",acj gus"></textarea>
+  <div class="row">
+    <button data-mode="auto">זיהוי אוטומטי</button>
+    <button data-mode="he">לעברית</button>
+    <button data-mode="en">לאנגלית</button>
+    <button id="copy">העתקה</button>
+  </div>
+  <label for="out">התוצאה</label>
+  <textarea id="out" dir="auto" readonly></textarea>
+</main>
+<script type="module">
+  import { fix, toHebrew, toEnglish } from './src/index.js';
+  const $in = document.getElementById('in'), $out = document.getElementById('out');
+  let mode = 'auto';
+  const run = () => { const f = mode === 'he' ? toHebrew : mode === 'en' ? toEnglish : fix; $out.value = $in.value.split('\n').map(f).join('\n'); };
+  $in.addEventListener('input', run);
+  document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.mode; run(); }));
+  document.getElementById('copy').addEventListener('click', () => navigator.clipboard?.writeText($out.value));
+</script>
+</body>
+</html>
