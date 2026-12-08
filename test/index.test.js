@@ -47,6 +47,16 @@ test('mixed lines keep correct words of both languages', () => {
   assert.equal(fix('npm test עבר'), 'npm test עבר');
 });
 
+test('fix preserves URLs and email addresses', () => {
+  const urls = 'http://example.com/a,b https://example.com/a,b www.example.com/a,b';
+  const email = 'x@y.z';
+
+  assert.equal(fix(`rumv kp,uj ${urls} ${email}`), `רוצה לפתוח ${urls} ${email}`);
+  assert.equal(fix(`פךקשדק רקהןק' ${urls} ${email}`), `please review ${urls} ${email}`);
+  assert.equal(fix(`Please visit ${urls} and email ${email}`), `Please visit ${urls} and email ${email}`);
+  assert.equal(fix(`שלום: ${urls}, תודה ${email}`), `שלום: ${urls}, תודה ${email}`);
+});
+
 test('a whole mistyped line is still converted whole', () => {
   assert.equal(fix('rumv kp,uj'), 'רוצה לפתוח');
 });

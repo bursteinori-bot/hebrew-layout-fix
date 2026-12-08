@@ -92,6 +92,13 @@ function isMistypedEnglish(word) {
   return !LATIN_LETTER.test(word) && /[ךםןףץ][\u05D0-\u05EA]/.test(word);
 }
 
+const URL_OR_EMAIL = /(?:https?:\/\/|www\.)\S+|[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)+/gi;
+
+/** Restore URL and email placeholders after fixing a line. */
+function restoreProtected(text, protectedParts) {
+  return text.replace(/\uE000(\d+)\uE001/g, (_, index) => protectedParts[index]);
+}
+
 /**
  * Fix the text if it looks mistyped, otherwise return it unchanged.
  * Works line by line. A line that is all mistyped is converted whole; a line that mixes
@@ -101,21 +108,32 @@ export function fix(text, options = {}) {
   return text.split('\n').map((line) => fixLine(line, options)).join('\n');
 }
 
+/** Fix one line while leaving URL and email text untouched. */
 function fixLine(line, options) {
-  const words = line.split(/(\s+)/); // keep the spaces
+  const protectedParts = [];
+  const maskedLine = line.replace(URL_OR_EMAIL, (match) => {
+    protectedParts.push(match);
+    return `\uE000${protectedParts.length - 1}\uE001`;
+  });
+  const detectionLine = line.replace(URL_OR_EMAIL, '');
+  const words = maskedLine.split(/(\s+)/); // keep the spaces
   const real = words.filter((w) => w.trim());
   const keepSome = real.some((w) => LATIN_LETTER.test(w) && isSurelyEnglish(w));
-  const way = detect(line);
+  const way = detect(detectionLine);
 
-  if (way && !keepSome) return way === 'toHebrew' ? toHebrew(line, options) : toEnglish(line, options);
+  if (way && !keepSome) {
+    const fixed = way === 'toHebrew' ? toHebrew(maskedLine, options) : toEnglish(maskedLine, options);
+    return restoreProtected(fixed, protectedParts);
+  }
 
-  const mixedScripts = LATIN_LETTER.test(line) && HEBREW_LETTER.test(line);
-  if (!way && !mixedScripts) return line;
+  const mixedScripts = LATIN_LETTER.test(maskedLine) && HEBREW_LETTER.test(maskedLine);
+  if (!way && !mixedScripts) return restoreProtected(maskedLine, protectedParts);
 
-  return words.map((w) => {
+  const fixed = words.map((w) => {
     if (!w.trim()) return w;
     if (isMistypedHebrew(w)) return toHebrew(w, options);
     if (mixedScripts && isMistypedEnglish(w)) return toEnglish(w, options);
     return w;
   }).join('');
+  return restoreProtected(fixed, protectedParts);
 }
