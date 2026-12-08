@@ -16,6 +16,10 @@
   #out { border-color:var(--red); }
   .row { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
   button { font:inherit; padding:8px 14px; border-radius:8px; border:2px solid var(--ink); background:#fff; cursor:pointer; }
+  button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
+  .hint { font-size:14px; margin-top:4px; }
+  #note { min-height:1.5em; margin:8px 0 0; color:var(--muted); font-size:15px; }
+  kbd { font:13px ui-monospace, monospace; border:1px solid var(--muted); border-radius:4px; padding:0 4px; }
 </style>
 </head>
 <body>
@@ -25,22 +29,44 @@
   <label for="in">הטקסט שהוקלד</label>
   <textarea id="in" dir="auto" placeholder=",acj gus"></textarea>
   <div class="row">
-    <button data-mode="auto">זיהוי אוטומטי</button>
-    <button data-mode="he">לעברית</button>
-    <button data-mode="en">לאנגלית</button>
+    <button data-mode="auto" aria-pressed="true">זיהוי אוטומטי</button>
+    <button data-mode="he" aria-pressed="false">לעברית</button>
+    <button data-mode="en" aria-pressed="false">לאנגלית</button>
     <button id="copy">העתקה</button>
   </div>
   <label for="out">התוצאה</label>
   <textarea id="out" dir="auto" readonly></textarea>
+  <p id="note" role="status" aria-live="polite"></p>
+  <p class="hint"><kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd> מעתיק את התוצאה.</p>
 </main>
 <script type="module">
   import { fix, toHebrew, toEnglish } from './src/index.js';
-  const $in = document.getElementById('in'), $out = document.getElementById('out');
+  const $in = document.getElementById('in'), $out = document.getElementById('out'), $note = document.getElementById('note');
   let mode = 'auto';
-  const run = () => { const f = mode === 'he' ? toHebrew : mode === 'en' ? toEnglish : fix; $out.value = $in.value.split('\n').map(f).join('\n'); };
+  const say = (msg) => { $note.textContent = msg; };
+  const run = () => {
+    const f = mode === 'he' ? toHebrew : mode === 'en' ? toEnglish : fix;
+    $out.value = $in.value.split('\n').map((l) => f(l)).join('\n');
+    if (!$in.value.trim()) say('');
+    else if ($out.value === $in.value) say('הטקסט נראה תקין, לא שיניתי בו כלום.');
+    else say('');
+  };
+  const copy = async () => {
+    if (!$out.value) return;
+    try { await navigator.clipboard.writeText($out.value); say('הועתק.'); }
+    catch { $out.select(); say('סמנתי את התוצאה, אפשר להעתיק.'); }
+  };
   $in.addEventListener('input', run);
-  document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.mode; run(); }));
-  document.getElementById('copy').addEventListener('click', () => navigator.clipboard?.writeText($out.value));
+  $in.addEventListener('paste', () => setTimeout(run, 0));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); copy(); }
+  });
+  document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => {
+    mode = b.dataset.mode;
+    document.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    run();
+  }));
+  document.getElementById('copy').addEventListener('click', copy);
 </script>
 </body>
 </html>

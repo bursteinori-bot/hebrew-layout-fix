@@ -1,30 +1,37 @@
 // Standard Israeli keyboard (SI-1452): the Hebrew character on each English key.
-// Shifted keys type the same characters on both layouts, so only unshifted keys are mapped.
+// Shifted letters type the same characters on both layouts, so only unshifted letters are mapped.
 const EN_TO_HE = {
   q: '/', w: "'", e: 'ק', r: 'ר', t: 'א', y: 'ט', u: 'ו', i: 'ן', o: 'ם', p: 'פ',
   a: 'ש', s: 'ד', d: 'ג', f: 'כ', g: 'ע', h: 'י', j: 'ח', k: 'ל', l: 'ך', ';': 'ף', "'": ',',
   z: 'ז', x: 'ס', c: 'ב', v: 'ה', b: 'נ', n: 'מ', m: 'צ', ',': 'ת', '.': 'ץ', '/': '.',
 };
 
+// Paired delimiters are mirrored on right-to-left layouts: the key that types "(" on the English
+// layout types ")" on the Hebrew one, and the same for [ ] { } < >.
+// Sources: https://en.wikipedia.org/wiki/Hebrew_keyboard and https://bz.apache.org/ooo/show_bug.cgi?id=12768
+// Pass { brackets: false } to toHebrew/toEnglish/fix to leave them alone.
+const MIRRORED = { '(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{', '<': '>', '>': '<' };
+
 const HE_TO_EN = Object.fromEntries(Object.entries(EN_TO_HE).map(([en, he]) => [he, en]));
+
+const convert = (map) => (text, { brackets = true } = {}) =>
+  [...text].map((ch) => map[ch] ?? (brackets ? MIRRORED[ch] : undefined) ?? ch).join('');
 
 const HEBREW_LETTER = /[א-ת]/;
 const LATIN_LETTER = /[a-z]/i;
 
 /** Text typed on the English layout while meaning Hebrew: ",acj gus" -> "תשבח עוד". */
-export function toHebrew(text) {
-  return [...text].map((ch) => EN_TO_HE[ch] ?? ch).join('');
-}
+export const toHebrew = convert(EN_TO_HE);
 
 /** Text typed on the Hebrew layout while meaning English: "ישמןמ" -> "hello". */
-export function toEnglish(text) {
-  return [...text].map((ch) => HE_TO_EN[ch] ?? ch).join('');
-}
+export const toEnglish = convert(HE_TO_EN);
 
 // Common short Hebrew words, used to tell real English from mistyped Hebrew.
 const COMMON_HEBREW = new Set([
   'את', 'של', 'על', 'זה', 'לא', 'כן', 'מה', 'אני', 'אתה', 'עם', 'גם', 'יש', 'אין', 'הוא', 'היא',
   'כל', 'אם', 'רק', 'עוד', 'או', 'כי', 'לי', 'לך', 'שלי', 'אבל', 'טוב', 'תודה', 'מעולה', 'יאללה',
+  'שלום', 'היי', 'בוקר', 'ערב', 'לילה', 'נשמע', 'היום', 'מחר', 'אתמול', 'עכשיו', 'אפשר', 'צריך',
+  'רוצה', 'יודע', 'חושב', 'בסדר', 'סבבה', 'אוקיי', 'אולי', 'למה', 'איך', 'מתי', 'איפה', 'שם', 'פה',
 ]);
 
 // Signs that a Latin "word" is really Hebrew typed on the English layout.
@@ -60,10 +67,55 @@ export function detect(text) {
   return null;
 }
 
-/** Fix the text if it looks mistyped, otherwise return it unchanged. */
-export function fix(text) {
-  const way = detect(text);
-  if (way === 'toHebrew') return toHebrew(text);
-  if (way === 'toEnglish') return toEnglish(text);
-  return text;
+// Words that are certainly English, so they stay as they are inside a mistyped line ("ok ,acj gus").
+const ENGLISH_WORDS = new Set([
+  'ok', 'okay', 'hi', 'hey', 'the', 'and', 'or', 'is', 'to', 'of', 'in', 'on', 'it', 'you', 'i', 'a',
+  'yes', 'no', 'lol', 'thanks', 'please', 'pr', 'api', 'url', 'app', 'bug', 'fix', 'test', 'code',
+  'npm', 'css', 'html', 'http', 'https', 'pdf', 'cdn', 'ssh', 'sql', 'js', 'ts', 'gh', 'cli', 'tv', 'hmm', 'mr', 'ms', 'dr',
+]);
+
+const lettersOf = (word) => word.replace(/[^a-z\u05D0-\u05EA]/gi, '');
+
+/** A Latin word that should stay English even when the rest of the line is mistyped Hebrew. */
+function isSurelyEnglish(word) {
+  return /[A-Z]/.test(word) || /\d/.test(word) || ENGLISH_WORDS.has(lettersOf(word).toLowerCase());
+}
+
+/** A Latin word that is probably Hebrew typed on the English layout. */
+function isMistypedHebrew(word) {
+  if (!LATIN_LETTER.test(word) || HEBREW_LETTER.test(word) || isSurelyEnglish(word)) return false;
+  return COMMON_HEBREW.has(lettersOf(toHebrew(word))) || looksUnEnglish(word);
+}
+
+/** A Hebrew word that is probably English typed on the Hebrew layout (a final letter mid-word). */
+function isMistypedEnglish(word) {
+  return !LATIN_LETTER.test(word) && /[ךםןףץ][\u05D0-\u05EA]/.test(word);
+}
+
+/**
+ * Fix the text if it looks mistyped, otherwise return it unchanged.
+ * Works line by line. A line that is all mistyped is converted whole; a line that mixes
+ * correct and mistyped words (or Hebrew and English) is fixed word by word.
+ */
+export function fix(text, options = {}) {
+  return text.split('\n').map((line) => fixLine(line, options)).join('\n');
+}
+
+function fixLine(line, options) {
+  const words = line.split(/(\s+)/); // keep the spaces
+  const real = words.filter((w) => w.trim());
+  const keepSome = real.some((w) => LATIN_LETTER.test(w) && isSurelyEnglish(w));
+  const way = detect(line);
+
+  if (way && !keepSome) return way === 'toHebrew' ? toHebrew(line, options) : toEnglish(line, options);
+
+  const mixedScripts = LATIN_LETTER.test(line) && HEBREW_LETTER.test(line);
+  if (!way && !mixedScripts) return line;
+
+  return words.map((w) => {
+    if (!w.trim()) return w;
+    if (isMistypedHebrew(w)) return toHebrew(w, options);
+    if (mixedScripts && isMistypedEnglish(w)) return toEnglish(w, options);
+    return w;
+  }).join('');
 }
