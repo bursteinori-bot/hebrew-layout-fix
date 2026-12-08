@@ -36,6 +36,22 @@ test('detect catches Hebrew words that are not in the common list', () => {
   assert.equal(detect('please review the pull request'), null);
 });
 
+test('fix recognises safe common Hebrew words typed on the English layout', () => {
+  assert.equal(fix('vhv'), 'היה');
+  assert.equal(fix('fnu'), 'כמו');
+  assert.equal(fix('kpbh'), 'לפני');
+  assert.equal(fix('tjrh'), 'אחרי');
+  assert.equal(fix('fti'), 'כאן');
+});
+
+test('common-word detection leaves English abbreviations and correct text alone', () => {
+  assert.equal(detect('the vo'), null);
+  assert.equal(fix('the vo'), 'the vo');
+  assert.equal(detect('The children played outside.'), null);
+  assert.equal(detect('הילדים שיחקו בחוץ'), null);
+  assert.equal(fix('הילדים שיחקו בחוץ'), 'הילדים שיחקו בחוץ');
+});
+
 test('mixed lines are fixed word by word', () => {
   assert.equal(fix('ok ,acj gus'), 'ok תשבח עוד');
   assert.equal(fix('תודה ,acj gus'), 'תודה תשבח עוד');
