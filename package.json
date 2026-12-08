@@ -5,7 +5,10 @@
   "type": "module",
   "main": "src/index.js",
   "bin": { "hebrew-layout-fix": "bin/cli.js" },
-  "scripts": { "test": "node --test" },
+  "scripts": {
+    "test": "node --test",
+    "smoke": "node scripts/smoke.mjs"
+  },
   "engines": { "node": ">=20" },
   "keywords": ["hebrew", "keyboard", "layout", "rtl"],
   "author": "Ori Burstein",
