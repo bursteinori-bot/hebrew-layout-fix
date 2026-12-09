@@ -174,7 +174,7 @@ function fixLine(line, options) {
   const words = maskedLine.split(/(\s+)/); // keep the spaces
   const real = words.filter((w) => w.trim());
   const latinLetters = line.match(/[a-z]/gi) ?? [];
-  if (latinLetters.length >= 2 && latinLetters.every((letter) => letter === letter.toUpperCase()) &&
+  if (latinLetters.length >= 3 && latinLetters.every((letter) => letter === letter.toUpperCase()) &&
       detect(detectionLine.toLowerCase()) === 'toHebrew') {
     const fixed = words.map((word) => {
       if (!word.trim() || ENGLISH_WORDS.has(lettersOf(word).toLowerCase())) return word;

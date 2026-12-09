@@ -45,6 +45,10 @@ test('fix detects Hebrew typed with Caps Lock without changing English acronyms'
   assert.equal(fix('AKUO HTTPS://EXAMPLE.COM'), 'שלום HTTPS://EXAMPLE.COM');
   assert.equal(fix('AKUO USER@EXAMPLE.COM'), 'שלום USER@EXAMPLE.COM');
 
+  for (const text of ['NV', 'KT']) {
+    assert.equal(fix(text), text, text);
+    assert.equal(detect(text), null, text);
+  }
   for (const text of ['NASA', 'OK', 'USA', 'HTML', 'API', 'GOOD MORNING', 'בוקר טוב']) {
     assert.equal(fix(text), text, text);
     assert.equal(detect(text), null, text);

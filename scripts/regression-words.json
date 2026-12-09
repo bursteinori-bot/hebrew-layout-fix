@@ -12,6 +12,8 @@
   { "input": "akuo' nv bang?", "output": "שלום, מה נשמע?" },
   { "input": "AKUO", "output": "שלום" },
   { "input": "AKUO RUMV KP,UJ", "output": "שלום רוצה לפתוח" },
+  { "input": "NV", "output": "NV" },
+  { "input": "KT", "output": "KT" },
   { "input": "AKUO NASA", "output": "שלום NASA" },
   { "input": "AKUO HTTPS://EXAMPLE.COM", "output": "שלום HTTPS://EXAMPLE.COM" },
   { "input": "AKUO USER@EXAMPLE.COM", "output": "שלום USER@EXAMPLE.COM" },
