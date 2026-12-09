@@ -61,10 +61,10 @@ export const COMMON_HEBREW = new Set([
 // Signs that a Latin "word" is really Hebrew typed on the English layout.
 function looksUnEnglish(word) {
   const w = word.toLowerCase();
-  if (/[a-z][,;.'][a-z]/.test(w)) return true; // ת ף ץ , typed mid-word
+  if (/[a-z][,;.'][a-z]/.test(w) || /^[,;.'][a-z]/.test(w)) return true; // Hebrew punctuation keys typed inside or at the start of a word
   const letters = w.replace(/[^a-z]/g, '');
-  if (letters.length >= 2 && !/[aeiouy]/.test(letters)) return true; // no vowels at all
-  if (/[vj]$/.test(letters)) return true; // English words almost never end in v or j
+  if (letters.length >= 4 && !/[aeiouy]/.test(letters)) return true; // no vowels at all
+  if (letters.length >= 4 && /[vj]$/.test(letters)) return true; // English words almost never end in v or j
   return false;
 }
 
