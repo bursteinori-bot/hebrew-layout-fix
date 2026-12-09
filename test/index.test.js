@@ -38,9 +38,23 @@ test('fix leaves correct text alone', () => {
   assert.equal(fix('בוקר טוב'), 'בוקר טוב');
 });
 
+test('fix preserves common English abbreviations', () => {
+  for (const abbreviation of ['e.g.', 'i.e.', 'etc.', 'vs.']) {
+    for (const variant of [abbreviation, abbreviation.toUpperCase(), abbreviation[0].toUpperCase() + abbreviation.slice(1)]) {
+      for (const text of [variant, `Use ${variant} here.`]) {
+        assert.equal(fix(text), text, text);
+      }
+    }
+  }
+});
+
 test('detect catches Hebrew words that are not in the common list', () => {
   assert.equal(detect('rumv kp,uj'), 'toHebrew');
   assert.equal(detect('please review the pull request'), null);
+});
+
+test('detect ignores protected domains', () => {
+  assert.equal(detect('node.js'), null);
 });
 
 test('real English words ending in v or j stay unchanged', () => {
