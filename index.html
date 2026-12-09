@@ -72,6 +72,11 @@
     run();
   }));
   document.getElementById('copy').addEventListener('click', copy);
+  const sharedText = new URLSearchParams(window.location.search).get('text');
+  if (sharedText !== null) {
+    $in.value = sharedText;
+    run();
+  }
 </script>
 <script>
   if ('serviceWorker' in navigator) {

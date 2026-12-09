@@ -16,3 +16,7 @@ test('README examples in the first code block stay correct', () => {
     assert.equal(fix(input.trim()), output.trim(), `README example: ${input.trim()}`);
   }
 });
+
+test('README documents sharing text into the installed app', () => {
+  assert.match(readme, /share text into the app/i);
+});
