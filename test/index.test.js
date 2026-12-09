@@ -82,11 +82,17 @@ test('bare domains stay unchanged inside mistyped text', () => {
 });
 
 test('fix recognises safe common Hebrew words typed on the English layout', () => {
+  assert.equal(detect('tk'), 'toHebrew');
+  assert.equal(detect('rc'), 'toHebrew');
+  assert.equal(detect('vh'), 'toHebrew');
   assert.equal(detect('vhv'), 'toHebrew');
   assert.equal(detect('fnu'), 'toHebrew');
   assert.equal(detect('kpbh'), 'toHebrew');
   assert.equal(detect('tjrh'), 'toHebrew');
   assert.equal(detect('fti'), 'toHebrew');
+  assert.equal(fix('tk'), 'אל');
+  assert.equal(fix('rc'), 'רב');
+  assert.equal(fix('vh'), 'הי');
   assert.equal(fix('vhv'), 'היה');
   assert.equal(fix('fnu'), 'כמו');
   assert.equal(fix('kpbh'), 'לפני');
