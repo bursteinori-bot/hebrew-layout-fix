@@ -53,18 +53,24 @@ export function getFixLabel(input, output) {
 export const COMMON_HEBREW = new Set([
   'את', 'של', 'על', 'זה', 'לא', 'כן', 'מה', 'אני', 'אתה', 'עם', 'גם', 'יש', 'אין', 'הוא', 'היא',
   'היה', 'כמו', 'לפני', 'אחרי', 'כאן',
-  'כל', 'אם', 'רק', 'עוד', 'או', 'כי', 'לי', 'לך', 'שלי', 'אבל', 'טוב', 'תודה', 'מעולה', 'יאללה',
+  'אל', 'רב', 'הי', 'כל', 'אם', 'רק', 'עוד', 'או', 'כי', 'לי', 'לך', 'שלי', 'אבל', 'טוב', 'תודה', 'מעולה', 'יאללה',
   'שלום', 'היי', 'בוקר', 'ערב', 'לילה', 'נשמע', 'היום', 'מחר', 'אתמול', 'עכשיו', 'אפשר', 'צריך',
   'רוצה', 'יודע', 'חושב', 'בסדר', 'סבבה', 'אוקיי', 'אולי', 'למה', 'איך', 'מתי', 'איפה', 'שם', 'פה',
 ]);
 
+/** Whether a Latin word contains Hebrew punctuation keys typed with the English layout. */
+function hasHebrewPunctuation(word) {
+  const w = word.toLowerCase();
+  return /[a-z][,;.'][a-z]/.test(w) || /^[,;.'][a-z]/.test(w);
+}
+
 // Signs that a Latin "word" is really Hebrew typed on the English layout.
 function looksUnEnglish(word) {
   const w = word.toLowerCase();
-  if (/[a-z][,;.'][a-z]/.test(w)) return true; // ת ף ץ , typed mid-word
+  if (hasHebrewPunctuation(w)) return true;
   const letters = w.replace(/[^a-z]/g, '');
-  if (letters.length >= 2 && !/[aeiouy]/.test(letters)) return true; // no vowels at all
-  if (/[vj]$/.test(letters)) return true; // English words almost never end in v or j
+  if (letters.length >= 4 && !/[aeiouy]/.test(letters)) return true; // no vowels at all
+  if (letters.length >= 4 && /[vj]$/.test(letters)) return true; // English words almost never end in v or j
   return false;
 }
 
@@ -127,7 +133,9 @@ function isSurelyEnglish(word) {
 /** A Latin word that is probably Hebrew typed on the English layout. */
 function isMistypedHebrew(word) {
   if (!LATIN_LETTER.test(word) || HEBREW_LETTER.test(word) || isSurelyEnglish(word)) return false;
-  return COMMON_HEBREW.has(lettersOf(toHebrew(word))) || looksUnEnglish(word);
+  const converted = lettersOf(toHebrew(word));
+  if (lettersOf(word).length < 4) return COMMON_HEBREW.has(converted) || hasHebrewPunctuation(word);
+  return COMMON_HEBREW.has(converted) || looksUnEnglish(word);
 }
 
 /** A Hebrew word that is probably English typed on the Hebrew layout (a final letter mid-word). */

@@ -65,17 +65,34 @@ test('real English words ending in v or j stay unchanged', () => {
   assert.equal(fix('rumv kp,uj'), 'רוצה לפתוח');
 });
 
+test('short English words are not mistaken for mistyped Hebrew', () => {
+  for (const text of ['שלום dev', 'nth term', 'gm vs']) {
+    assert.equal(detect(text), null, text);
+    assert.equal(fix(text), text, text);
+  }
+  assert.equal(detect('שלום עולם'), null);
+  assert.equal(fix('שלום עולם'), 'שלום עולם');
+  assert.equal(detect('good morning'), null);
+  assert.equal(fix('good morning'), 'good morning');
+});
+
 test('bare domains stay unchanged inside mistyped text', () => {
   assert.equal(fix('rumv kp,uj example.com'), 'רוצה לפתוח example.com');
   assert.equal(fix('rumv kp,uj github.io'), 'רוצה לפתוח github.io');
 });
 
 test('fix recognises safe common Hebrew words typed on the English layout', () => {
+  assert.equal(detect('tk'), 'toHebrew');
+  assert.equal(detect('rc'), 'toHebrew');
+  assert.equal(detect('vh'), 'toHebrew');
   assert.equal(detect('vhv'), 'toHebrew');
   assert.equal(detect('fnu'), 'toHebrew');
   assert.equal(detect('kpbh'), 'toHebrew');
   assert.equal(detect('tjrh'), 'toHebrew');
   assert.equal(detect('fti'), 'toHebrew');
+  assert.equal(fix('tk'), 'אל');
+  assert.equal(fix('rc'), 'רב');
+  assert.equal(fix('vh'), 'הי');
   assert.equal(fix('vhv'), 'היה');
   assert.equal(fix('fnu'), 'כמו');
   assert.equal(fix('kpbh'), 'לפני');
