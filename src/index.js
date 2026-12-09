@@ -85,7 +85,8 @@ function detectDirection(text) {
     const asHebrew = words.map(toHebrew);
     const hits = asHebrew.filter((w) => COMMON_HEBREW.has(w.replace(/[^א-ת]/g, ''))).length;
     const odd = words.filter((w, i) => !COMMON_HEBREW.has(asHebrew[i].replace(/[^\u05D0-\u05EA]/g, '')) &&
-      looksUnEnglish(w) && (words.length > 1 || !/[vj]$/.test(w.replace(/[^a-z]/gi, '')))).length;
+      looksUnEnglish(w) && (hasHebrewPunctuation(w) || words.length > 1 ||
+        !/[vj]$/.test(w.replace(/[^a-z]/gi, '')))).length;
     return (hits + odd) / words.length >= 0.5 ? 'toHebrew' : null;
   }
   if (hebrew > 0 && latin === 0) {
@@ -127,7 +128,9 @@ const lettersOf = (word) => word.replace(/[^a-z\u05D0-\u05EA]/gi, '');
 
 /** A Latin word that should stay English even when the rest of the line is mistyped Hebrew. */
 function isSurelyEnglish(word) {
-  return /[A-Z]/.test(word) || /\d/.test(word) || ENGLISH_WORDS.has(lettersOf(word).toLowerCase());
+  return /[A-Z]/.test(word) || /\d/.test(word) ||
+    /[ךםןףץ][א-ת]/.test(lettersOf(toHebrew(word))) ||
+    (!hasHebrewPunctuation(word) && ENGLISH_WORDS.has(lettersOf(word).toLowerCase()));
 }
 
 /** A Latin word that is probably Hebrew typed on the English layout. */
