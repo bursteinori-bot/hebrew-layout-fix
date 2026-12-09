@@ -169,7 +169,8 @@ test('web page links the manifest and registers the service worker', () => {
   assert.match(html, /serviceWorker\.register\('\.\/sw\.js'\)/);
 });
 
-test('web page fixes text shared in the URL on load', () => {
+/** Run the page module with in-memory browser APIs. */
+function loadPage(storage, search = '?text=rumv%20kp%2Cuj') {
   const html = read('index.html');
   const script = html.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1];
   assert.ok(script, 'page must have its app module');
@@ -185,23 +186,63 @@ test('web page fixes text shared in the URL on load', () => {
     ['fix-label', fixLabel],
     ['copy', { addEventListener() {} }],
   ]);
+  const buttons = ['auto', 'he', 'en'].map((mode) => ({
+    dataset: { mode },
+    attributes: {},
+    addEventListener(name, handler) { this.handler = handler; },
+    setAttribute(name, value) { this.attributes[name] = value; },
+  }));
   const document = {
     getElementById(id) { return elements.get(id); },
-    querySelectorAll() { return []; },
+    querySelectorAll() { return buttons; },
     addEventListener() {},
   };
 
   vm.runInNewContext(app, {
     document,
-    window: { location: { search: '?text=rumv%20kp%2Cuj' } },
+    window: { location: { search } },
+    localStorage: storage,
     URLSearchParams,
-    fix: (text) => text.replace('rumv kp,uj', 'רוצה לפתוח'),
-    toHebrew: (text) => text,
-    toEnglish: (text) => text,
+    fix: (text) => `auto:${text}`,
+    toHebrew: (text) => `he:${text}`,
+    toEnglish: (text) => `en:${text}`,
     getFixLabel: () => '',
     navigator: {},
   });
 
+  return { input, output, buttons };
+}
+
+test('web page restores the saved mode and fixes shared text with it', () => {
+  const saved = [];
+  const { input, output, buttons } = loadPage({
+    getItem: () => 'he',
+    setItem: (key, value) => saved.push([key, value]),
+  });
+
   assert.equal(input.value, 'rumv kp,uj');
-  assert.equal(output.value, 'רוצה לפתוח');
+  assert.equal(output.value, 'he:rumv kp,uj');
+  assert.deepEqual(buttons.map((button) => button.attributes['aria-pressed']), ['false', 'true', 'false']);
+
+  buttons[2].handler();
+  assert.deepEqual(saved, [['mode', 'en']]);
+  assert.deepEqual(buttons.map((button) => button.attributes['aria-pressed']), ['false', 'false', 'true']);
+});
+
+test('web page falls back to auto for an unknown saved mode', () => {
+  const { output, buttons } = loadPage({ getItem: () => 'unknown', setItem() {} });
+
+  assert.equal(output.value, 'auto:rumv kp,uj');
+  assert.deepEqual(buttons.map((button) => button.attributes['aria-pressed']), ['true', 'false', 'false']);
+});
+
+test('web page falls back to auto when localStorage throws', () => {
+  const { output, buttons } = loadPage({
+    getItem() { throw new Error('storage unavailable'); },
+    setItem() { throw new Error('storage unavailable'); },
+  });
+
+  assert.equal(output.value, 'auto:rumv kp,uj');
+  assert.deepEqual(buttons.map((button) => button.attributes['aria-pressed']), ['true', 'false', 'false']);
+  assert.doesNotThrow(() => buttons[1].handler());
 });

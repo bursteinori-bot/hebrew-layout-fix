@@ -47,6 +47,12 @@
   const $in = document.getElementById('in'), $out = document.getElementById('out'), $note = document.getElementById('note');
   const $fixLabel = document.getElementById('fix-label');
   let mode = 'auto';
+  try {
+    const savedMode = localStorage.getItem('mode');
+    if (['auto', 'he', 'en'].includes(savedMode)) mode = savedMode;
+  } catch {}
+  const modeButtons = document.querySelectorAll('[data-mode]');
+  modeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
   const say = (msg) => { $note.textContent = msg; };
   const run = () => {
     const f = mode === 'he' ? toHebrew : mode === 'en' ? toEnglish : fix;
@@ -66,9 +72,10 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); copy(); }
   });
-  document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => {
+  modeButtons.forEach((b) => b.addEventListener('click', () => {
     mode = b.dataset.mode;
-    document.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    try { localStorage.setItem('mode', mode); } catch {}
+    modeButtons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     run();
   }));
   document.getElementById('copy').addEventListener('click', copy);
