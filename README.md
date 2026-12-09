@@ -20,11 +20,15 @@ echo "rumv kp,uj" | npx github:bursteinori-bot/hebrew-layout-fix
 npx github:bursteinori-bot/hebrew-layout-fix --he "text"   # force English layout -> Hebrew
 npx github:bursteinori-bot/hebrew-layout-fix --en "text"   # force Hebrew layout -> English
 npx github:bursteinori-bot/hebrew-layout-fix --check "text" # print detect(), exit 1 if mistyped
+npx github:bursteinori-bot/hebrew-layout-fix --json "text" # print input, output, direction, and changed as JSON
+npx github:bursteinori-bot/hebrew-layout-fix --json < input.txt # read stdin and emit one JSON object
 npx github:bursteinori-bot/hebrew-layout-fix --clip         # fix and print the macOS clipboard in place
 npx github:bursteinori-bot/hebrew-layout-fix --help         # show usage and options
 ```
 
 `--clip` uses macOS `pbpaste` and `pbcopy`.
+`--json` emits `{"input":"...","output":"...","direction":"toHebrew","changed":true}`. The direction is `null`
+when no correction is detected; combine `--json` with `--he` or `--en` to force a direction.
 
 **In code:**
 

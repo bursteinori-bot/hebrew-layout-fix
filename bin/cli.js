@@ -26,16 +26,19 @@ function runCheck(text, stdout) {
 export function runCli(args, {
   readClipboard: read = readClipboard,
   writeClipboard: write = writeClipboard,
+  stdin = process.stdin,
   stdout = process.stdout,
   stderr = process.stderr,
 } = {}) {
-  const check = args[0] === '--check';
-  const clip = args[0] === '--clip';
-  const mode = args[0] === '--he' ? toHebrew : args[0] === '--en' ? toEnglish : fix;
-  const rest = args[0]?.startsWith('--') ? args.slice(1) : args;
+  const check = args.includes('--check');
+  const clip = args.includes('--clip');
+  const json = args.includes('--json');
+  const forcedMode = args.find((arg) => arg === '--he' || arg === '--en');
+  const mode = forcedMode === '--he' ? toHebrew : forcedMode === '--en' ? toEnglish : fix;
+  const rest = args.filter((arg) => !['--he', '--en', '--check', '--clip', '--json'].includes(arg));
 
   if (args.includes('--help')) {
-    stdout.write('Usage: hebrew-layout-fix [--he | --en | --check | --clip] [text]\n  With no text, reads from stdin.\n  --he     force English layout -> Hebrew\n  --en     force Hebrew layout -> English\n  --check  print what detect() finds, exit 1 if the text looks mistyped\n  --clip   fix the macOS clipboard in place and print the result\n');
+    stdout.write('Usage: hebrew-layout-fix [--he | --en | --check | --clip | --json] [text]\n  With no text, reads from stdin.\n  --he     force English layout -> Hebrew\n  --en     force Hebrew layout -> English\n  --check  print what detect() finds, exit 1 if the text looks mistyped\n  --clip   fix the macOS clipboard in place and print the result\n  --json   print input, output, direction, and changed as JSON\n');
     return 0;
   }
 
@@ -56,15 +59,27 @@ export function runCli(args, {
 
   if (rest.length) {
     const text = rest.join(' ');
+    if (json) {
+      const output = mode(text);
+      const direction = forcedMode ? (forcedMode === '--he' ? 'toHebrew' : 'toEnglish') : detect(text);
+      stdout.write(`${JSON.stringify({ input: text, output, direction, changed: output !== text })}\n`);
+      return 0;
+    }
     if (check) return runCheck(text, stdout);
     stdout.write(`${mode(text)}\n`);
     return 0;
   }
 
   let input = '';
-  process.stdin.setEncoding('utf8');
-  process.stdin.on('data', (chunk) => (input += chunk));
-  process.stdin.on('end', () => {
+  stdin.setEncoding('utf8');
+  stdin.on('data', (chunk) => (input += chunk));
+  stdin.on('end', () => {
+    if (json) {
+      const output = mode(input);
+      const direction = forcedMode ? (forcedMode === '--he' ? 'toHebrew' : 'toEnglish') : detect(input);
+      stdout.write(`${JSON.stringify({ input, output, direction, changed: output !== input })}\n`);
+      return;
+    }
     if (check) {
       process.exitCode = runCheck(input, stdout);
       return;

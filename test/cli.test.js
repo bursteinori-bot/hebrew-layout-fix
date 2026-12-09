@@ -1,9 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { once } from 'node:events';
 import { mkdtempSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { runCli } from '../bin/cli.js';
 
@@ -66,4 +68,65 @@ test('--clip reports a missing pbpaste in Hebrew and exits 2', () => {
   const result = run(['--clip'], undefined, { env: { ...process.env, PATH: '' } });
   assert.equal(result.status, 2);
   assert.match(result.stderr, /שגיאה/);
+});
+
+test('--json reports input, fixed output, and detected direction for arguments', () => {
+  let output = '';
+  const status = runCli(['--json', ',acj gus'], {
+    stdout: { write: (text) => { output += text; } },
+    stderr: { write() {} },
+  });
+
+  assert.equal(status, 0);
+  assert.equal(output, '{"input":",acj gus","output":"תשבח עוד","direction":"toHebrew","changed":true}\n');
+});
+
+test('--json reads stdin as one string and preserves line endings', async () => {
+  const stdin = new PassThrough();
+  const end = once(stdin, 'end');
+  let output = '';
+  const status = runCli(['--json'], {
+    stdin,
+    stdout: { write: (text) => { output += text; } },
+    stderr: { write() {} },
+  });
+
+  stdin.end(',acj gus\nhello world\n');
+  await end;
+
+  assert.equal(status, 0);
+  assert.equal(output, '{"input":",acj gus\\nhello world\\n","output":"תשבח עוד\\nhello world\\n","direction":"toHebrew","changed":true}\n');
+});
+
+test('--json honors forced Hebrew mode', () => {
+  let output = '';
+  const status = runCli(['--he', '--json', ',acj gus'], {
+    stdout: { write: (text) => { output += text; } },
+    stderr: { write() {} },
+  });
+
+  assert.equal(status, 0);
+  assert.equal(output, '{"input":",acj gus","output":"תשבח עוד","direction":"toHebrew","changed":true}\n');
+});
+
+test('--json honors forced English mode', () => {
+  let output = '';
+  const status = runCli(['--json', '--en', 'יקךךם'], {
+    stdout: { write: (text) => { output += text; } },
+    stderr: { write() {} },
+  });
+
+  assert.equal(status, 0);
+  assert.equal(output, '{"input":"יקךךם","output":"hello","direction":"toEnglish","changed":true}\n');
+});
+
+test('--json leaves correct English unchanged with a null direction', () => {
+  let output = '';
+  const status = runCli(['--json', 'hello world'], {
+    stdout: { write: (text) => { output += text; } },
+    stderr: { write() {} },
+  });
+
+  assert.equal(status, 0);
+  assert.equal(output, '{"input":"hello world","output":"hello world","direction":null,"changed":false}\n');
 });
