@@ -119,6 +119,21 @@ test('mixed lines keep correct words of both languages', () => {
   assert.equal(fix('npm test עבר'), 'npm test עבר');
 });
 
+test('mixed lines keep English words that convert to Hebrew final letters mid-word', () => {
+  assert.equal(fix('akuo hello'), 'שלום hello');
+  assert.equal(fix('akuo\thello'), 'שלום\thello');
+  assert.equal(detect('akuo hello'), 'toHebrew');
+  assert.equal(fix('hello'), 'hello');
+  assert.equal(fix('בוקר טוב'), 'בוקר טוב');
+});
+
+test('commas between Latin letters are converted as Hebrew words', () => {
+  assert.equal(fix('t,v'), 'אתה');
+  assert.equal(detect('t,v'), 'toHebrew');
+  assert.equal(fix('t,v ctt?'), 'אתה באא?');
+  assert.equal(detect('t,v ctt?'), 'toHebrew');
+});
+
 test('fix preserves URLs and email addresses', () => {
   const urls = 'http://example.com/a,b https://example.com/a,b www.example.com/a,b';
   const email = 'x@y.z';
