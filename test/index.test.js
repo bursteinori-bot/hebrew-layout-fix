@@ -38,6 +38,28 @@ test('fix leaves correct text alone', () => {
   assert.equal(fix('בוקר טוב'), 'בוקר טוב');
 });
 
+test('fix detects Hebrew typed with Caps Lock without changing English acronyms', () => {
+  assert.equal(fix('AKUO'), 'שלום');
+  assert.equal(fix('AKUO RUMV KP,UJ'), 'שלום רוצה לפתוח');
+  assert.equal(fix('AKUO NASA'), 'שלום NASA');
+  assert.equal(fix('AKUO HTTPS://EXAMPLE.COM'), 'שלום HTTPS://EXAMPLE.COM');
+  assert.equal(fix('AKUO USER@EXAMPLE.COM'), 'שלום USER@EXAMPLE.COM');
+
+  for (const text of ['NV', 'KT']) {
+    assert.equal(fix(text), text, text);
+    assert.equal(detect(text), null, text);
+  }
+  for (const text of ['NASA', 'OK', 'USA', 'HTML', 'API', 'GOOD MORNING', 'בוקר טוב']) {
+    assert.equal(fix(text), text, text);
+    assert.equal(detect(text), null, text);
+  }
+  for (const text of ['iPhone', 'Akuo']) {
+    assert.equal(fix(text), text, text);
+    assert.equal(detect(text), null, text);
+  }
+  assert.equal(detect('AKUO'), 'toHebrew');
+});
+
 test('fix preserves common English abbreviations', () => {
   for (const abbreviation of ['e.g.', 'i.e.', 'etc.', 'vs.']) {
     for (const variant of [abbreviation, abbreviation.toUpperCase(), abbreviation[0].toUpperCase() + abbreviation.slice(1)]) {
