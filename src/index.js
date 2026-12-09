@@ -68,11 +68,8 @@ function looksUnEnglish(word) {
   return false;
 }
 
-/**
- * Guess which way a piece of text needs fixing.
- * Returns "toHebrew", "toEnglish" or null when the text looks fine.
- */
-export function detect(text) {
+/** Guess direction without checking whether fix() changes the text. */
+function detectDirection(text) {
   const words = text.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return null;
   const latin = [...text].filter((c) => LATIN_LETTER.test(c)).length;
@@ -90,6 +87,27 @@ export function detect(text) {
     return finalsInside / words.length >= 0.3 ? 'toEnglish' : null;
   }
   return null;
+}
+
+/** Find the direction of script changes between input and fixed text. */
+function changedDirection(input, output) {
+  const before = [...input];
+  const after = [...output];
+  for (let i = 0; i < Math.min(before.length, after.length); i++) {
+    if (LATIN_LETTER.test(before[i]) && HEBREW_LETTER.test(after[i])) return 'toHebrew';
+    if (HEBREW_LETTER.test(before[i]) && LATIN_LETTER.test(after[i])) return 'toEnglish';
+  }
+  return null;
+}
+
+/**
+ * Guess which way a piece of text needs fixing.
+ * Returns "toHebrew", "toEnglish" or null when the text looks fine.
+ */
+export function detect(text) {
+  const output = fix(text);
+  if (output === text) return null;
+  return detectDirection(text) ?? changedDirection(text, output);
 }
 
 // Words that are certainly English, so they stay as they are inside a mistyped line ("ok ,acj gus").
@@ -117,7 +135,7 @@ function isMistypedEnglish(word) {
   return !LATIN_LETTER.test(word) && /[ךםןףץ][\u05D0-\u05EA]/.test(word);
 }
 
-const URL_EMAIL_OR_DOMAIN = /(?:https?:\/\/|www\.)\S+|[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)+|(?<![A-Z0-9.-])(?:[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?\.)+[A-Z]{2,}(?![A-Z0-9-])/gi;
+const URL_EMAIL_OR_DOMAIN = /(?<![A-Z0-9])(?:e\.g\.|i\.e\.|etc\.|vs\.)(?![A-Z0-9])|(?:https?:\/\/|www\.)\S+|[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)+|(?<![A-Z0-9.-])(?:[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?\.)+[A-Z]{2,}(?![A-Z0-9-])/gi;
 
 /** Restore URL and email placeholders after fixing a line. */
 function restoreProtected(text, protectedParts) {
@@ -144,7 +162,7 @@ function fixLine(line, options) {
   const words = maskedLine.split(/(\s+)/); // keep the spaces
   const real = words.filter((w) => w.trim());
   const keepSome = real.some((w) => LATIN_LETTER.test(w) && isSurelyEnglish(w));
-  const way = detect(detectionLine);
+  const way = detectDirection(detectionLine);
 
   if (way && !keepSome) {
     const fixed = way === 'toHebrew' ? toHebrew(maskedLine, options) : toEnglish(maskedLine, options);
