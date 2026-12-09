@@ -10,7 +10,7 @@ rumv kp,uj ->  רוצה לפתוח
 
 ## Use it
 
-**In the browser:** open the [web page](https://bursteinori-bot.github.io/hebrew-layout-fix/), paste, and press Cmd/Ctrl+Enter to copy the result.
+**In the browser:** open the [web page](https://bursteinori-bot.github.io/hebrew-layout-fix/), paste, and press Cmd/Ctrl+Enter to copy the result. When installed, share text into the app from another app to open and fix it here.
 
 **From the terminal:**
 

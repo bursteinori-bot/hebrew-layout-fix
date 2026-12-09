@@ -87,6 +87,26 @@ test('service worker falls back to cached files when offline', async () => {
   assert.equal(await result, cachedResponse);
 });
 
+test('service worker serves the app shell offline for shared-text navigation', async () => {
+  const cachedResponse = response('app shell');
+  const { handlers, caches } = loadServiceWorker(async () => {
+    throw new Error('offline');
+  });
+  const cache = await caches.open('hebrew-layout-fix-v1');
+  await cache.put('./index.html', cachedResponse);
+  const request = { url: 'https://example.test/?text=rumv%20kp%2Cuj', method: 'GET', mode: 'navigate' };
+  let result;
+
+  handlers.get('fetch')({
+    request,
+    respondWith(promise) {
+      result = promise;
+    },
+  });
+
+  assert.equal(await result, cachedResponse);
+});
+
 test('service worker removes old caches on activation', async () => {
   const { handlers, caches } = loadServiceWorker(async () => response('network'));
   await caches.open('hebrew-layout-fix-v0');
@@ -118,6 +138,16 @@ test('web app manifest has the required Hebrew RTL install fields', () => {
   }
 });
 
+test('web app manifest accepts shared text from other apps', () => {
+  const manifest = JSON.parse(read('manifest.webmanifest'));
+
+  assert.deepEqual(manifest.share_target, {
+    action: './index.html',
+    method: 'GET',
+    params: { text: 'text' },
+  });
+});
+
 test('service worker caches only files that exist', () => {
   const serviceWorker = read('sw.js');
   const cachedFiles = serviceWorker.match(/cache\.addAll\(\[([\s\S]*?)\]\)/)?.[1];
@@ -137,4 +167,41 @@ test('web page links the manifest and registers the service worker', () => {
 
   assert.match(html, /<link rel="manifest" href="\.\/manifest\.webmanifest">/);
   assert.match(html, /serviceWorker\.register\('\.\/sw\.js'\)/);
+});
+
+test('web page fixes text shared in the URL on load', () => {
+  const html = read('index.html');
+  const script = html.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(script, 'page must have its app module');
+  const app = script.replace(/^.*import .* from '\.\/src\/index\.js';\n/m, '');
+  const input = { value: '', addEventListener() {} };
+  const output = { value: '' };
+  const note = { textContent: '' };
+  const fixLabel = { textContent: '' };
+  const elements = new Map([
+    ['in', input],
+    ['out', output],
+    ['note', note],
+    ['fix-label', fixLabel],
+    ['copy', { addEventListener() {} }],
+  ]);
+  const document = {
+    getElementById(id) { return elements.get(id); },
+    querySelectorAll() { return []; },
+    addEventListener() {},
+  };
+
+  vm.runInNewContext(app, {
+    document,
+    window: { location: { search: '?text=rumv%20kp%2Cuj' } },
+    URLSearchParams,
+    fix: (text) => text.replace('rumv kp,uj', 'רוצה לפתוח'),
+    toHebrew: (text) => text,
+    toEnglish: (text) => text,
+    getFixLabel: () => '',
+    navigator: {},
+  });
+
+  assert.equal(input.value, 'rumv kp,uj');
+  assert.equal(output.value, 'רוצה לפתוח');
 });
