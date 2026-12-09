@@ -4,6 +4,7 @@
 
 ### Added
 
+- Make the web app installable and available offline (#31).
 - Smoke-test the installed CLI package (#29).
 - Add the `--clip` flag for fixing macOS clipboard text in place (#27).
 
