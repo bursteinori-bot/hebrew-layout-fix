@@ -18,3 +18,6 @@ Fixes text typed with the wrong keyboard layout (Hebrew on the English layout, o
 - Use "-" for dashes in text, never long dashes.
 - Reply to Ori in Hebrew. Code, comments and the README stay in English.
 - `detect()` must never "fix" correct text. Every new heuristic needs a test with real English and real Hebrew that stays unchanged.
+- Compare heuristic changes against `main` on the regression list before tuning thresholds.
+- Keep `detect()` and `fix()` consistent so `--check` matches whether `fix()` changes text.
+- The service worker must prefer fresh network code, update its cache, and retain offline fallback.
