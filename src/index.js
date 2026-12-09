@@ -122,6 +122,7 @@ const ENGLISH_WORDS = new Set([
   'ok', 'okay', 'hi', 'hey', 'the', 'and', 'or', 'is', 'to', 'of', 'in', 'on', 'it', 'you', 'i', 'a',
   'yes', 'no', 'lol', 'thanks', 'please', 'pr', 'api', 'url', 'app', 'bug', 'fix', 'test', 'code',
   'npm', 'css', 'html', 'http', 'https', 'pdf', 'cdn', 'ssh', 'sql', 'js', 'ts', 'gh', 'cli', 'tv', 'hmm', 'mr', 'ms', 'dr',
+  'nasa', 'usa',
 ]);
 
 const lettersOf = (word) => word.replace(/[^a-z\u05D0-\u05EA]/gi, '');
@@ -172,6 +173,15 @@ function fixLine(line, options) {
   const detectionLine = line.replace(URL_EMAIL_OR_DOMAIN, '');
   const words = maskedLine.split(/(\s+)/); // keep the spaces
   const real = words.filter((w) => w.trim());
+  const latinLetters = line.match(/[a-z]/gi) ?? [];
+  if (latinLetters.length >= 2 && latinLetters.every((letter) => letter === letter.toUpperCase()) &&
+      detect(detectionLine.toLowerCase()) === 'toHebrew') {
+    const fixed = words.map((word) => {
+      if (!word.trim() || ENGLISH_WORDS.has(lettersOf(word).toLowerCase())) return word;
+      return toHebrew(word.toLowerCase(), options);
+    }).join('');
+    return restoreProtected(fixed, protectedParts);
+  }
   const keepSome = real.some((w) => LATIN_LETTER.test(w) && isSurelyEnglish(w));
   const way = detectDirection(detectionLine);
 
